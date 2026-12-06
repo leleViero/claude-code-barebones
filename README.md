@@ -1,8 +1,9 @@
 # claude-code-barebones
 
-Two scripts that switch Claude Code between a minimal setup for a local model and your full plugin setup.
+Scripts that switch Claude Code between a minimal setup for a local model, a lean cloud setup, and your full plugin setup.
 
 - **Bare-bones mode** removes all plugins, synced skills and most tool schemas. The goal is a startup context of about 10–15k tokens, so Claude Code can run on a local model with a 64k context window (served by Ollama).
+- **Lean mode** strips plugins, synced claude.ai skills/plugins, connectors and artifacts, but keeps every built-in tool, bundled skills and workflows. Uses the normal cloud models.
 - **Full-plugins mode** puts back your original config.
 
 ## Requirements
@@ -17,11 +18,14 @@ Two scripts that switch Claude Code between a minimal setup for a local model an
 # Switch to bare-bones mode (local model)
 bash claude-barebones.sh
 
+# Switch to lean mode (cloud models, full tools)
+bash claude-lean.sh
+
 # Restore full plugins
 bash claude-fullplugins.sh
 ```
 
-Restart Claude Code after either script.
+Restart Claude Code after any script.
 
 Both scripts write to `$CLAUDE_CONFIG_DIR/settings.json`, or to `~/.claude/settings.json` if that variable is not set.
 
@@ -37,6 +41,11 @@ Both scripts write to `$CLAUDE_CONFIG_DIR/settings.json`, or to `~/.claude/setti
    - denies 33 tools in `permissions.deny`, so their schemas are not loaded into context
 
 Tools that stay available: Bash, Read, Write, Edit, Grep, Glob, Skill, ToolSearch.
+
+### `claude-lean.sh`
+
+1. Same one-time backup as `claude-barebones.sh` (shared `settings.full-plugins.json`).
+2. Overwrites `settings.json` with plugins disabled, `syncClaudeAiSkills`/`syncClaudeAiPlugins` off, and claude.ai connectors and artifacts disabled. No `env` block (cloud models) and no `permissions.deny` (all tools stay).
 
 ### `claude-fullplugins.sh`
 
@@ -58,6 +67,7 @@ Edit the `env` block in `claude-barebones.sh` to match your setup:
 | File | Purpose |
 |---|---|
 | `claude-barebones.sh` | Switches to bare-bones / local-model mode |
+| `claude-lean.sh` | Switches to lean / cloud mode |
 | `claude-fullplugins.sh` | Restores the full-plugins config |
 | `bkp_settings/settings.json` | Reference copy of the original full-plugins `settings.json` |
 | `requirements.txt` | Python dependencies (not used by the scripts) |
